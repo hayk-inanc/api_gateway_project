@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  tasks_db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: tasks_db
+    ports:
+      - "5435:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d tasks_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build: .
+    container_name: task_service
+    volumes:
+      - .:/app
+    ports:
+      - "8003:8000"
+    depends_on:
+      tasks_db:
+        condition: service_healthy

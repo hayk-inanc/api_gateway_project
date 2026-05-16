@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  users_db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: users_db
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d users_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build: .
+    container_name: user_service
+    volumes:
+      - .:/app
+    ports:
+      - "8001:8000"
+    depends_on:
+      users_db:
+        condition: service_healthy
